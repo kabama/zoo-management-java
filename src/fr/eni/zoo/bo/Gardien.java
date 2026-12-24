@@ -27,6 +27,14 @@ public class Gardien extends Salarie {
 	public void setGardienDeNuit(boolean gardienDeNuit) {
 		this.gardienDeNuit = gardienDeNuit;
 	}
+
+	@Override
+	public Gardien copie() {
+		Gardien copie = new Gardien();
+		copierVers(copie);
+		copie.gardienDeNuit = gardienDeNuit;
+		return copie;
+	}
 	
 	@Override
 	public String toString() {

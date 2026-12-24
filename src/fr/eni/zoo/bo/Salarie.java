@@ -23,6 +23,18 @@ public abstract class Salarie {
 		this.adresse = adresse;
 	}
 
+	public abstract Salarie copie();
+
+	protected void copierVers(Salarie cible) {
+		cible.id = id;
+		cible.nom = nom;
+		cible.prenom = prenom;
+		cible.salaire = salaire;
+		cible.adresse = adresse == null ? null
+				: new Adresse(adresse.getId(), adresse.getNumero(), adresse.getRue(), adresse.getVille(),
+						adresse.getCodePostal());
+	}
+
 	@Override
 	public String toString() {
 		return "[id=" + id + ", nom=" + nom + ", prenom=" + prenom + ", salaire=" + salaire  + "]";

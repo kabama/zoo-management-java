@@ -25,6 +25,14 @@ public class Soignant extends Salarie {
 	}
 
 	@Override
+	public Soignant copie() {
+		Soignant copie = new Soignant();
+		copierVers(copie);
+		copie.specialite = specialite;
+		return copie;
+	}
+
+	@Override
 	public String toString() {
 		return "Soignant" + super.toString() + " " + "[specialite=" + specialite + "]";
 	}

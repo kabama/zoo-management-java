@@ -7,7 +7,7 @@ import fr.eni.zoo.dal.AnimalDaoMock;
 import fr.eni.zoo.dal.DALException;
 
 public class AnimalManager {
-	private AnimalDaoMock dao = new AnimalDaoMock();
+	private final AnimalDaoMock dao = new AnimalDaoMock();
 
 	public int ajouterAnimal(Animal animal) throws BLLException {
 		StringBuilder erreurs = new StringBuilder();
@@ -30,18 +30,28 @@ public class AnimalManager {
 			throw new BLLException(erreurs.toString());
 		}
 
-		return dao.insert(animal);
+		try {
+			return dao.insert(animal);
+		} catch (DALException e) {
+			throw new BLLException("Erreur lors de l'insertion de l'animal", e);
+		}
 	}
 
 	public void supprimerAnimal(Animal animal) throws BLLException {
+		if (animal == null || animal.getId() <= 0) {
+			throw new BLLException("Suppression impossible : un identifiant animal valide est requis.");
+		}
 		try {
-			dao.delete(animal);
+			dao.deleteById(animal.getId());
 		} catch (DALException e) {
 			throw new BLLException(e.getMessage(), e);
 		}
 	}
 
 	public void majAnimal(Animal animal) throws BLLException {
+		if (animal == null || animal.getId() <= 0) {
+			throw new BLLException("Mise à jour impossible : un identifiant animal valide est requis.");
+		}
 		try {
 			dao.update(animal);
 		} catch (DALException e) {

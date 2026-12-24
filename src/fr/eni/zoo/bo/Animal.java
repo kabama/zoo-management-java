@@ -53,6 +53,10 @@ public class Animal {
 		this.type = type;
 	}
 
+	public Animal copie() {
+		return new Animal(id, nom, estFemelle, type);
+	}
+
 	@Override
 	public String toString() {
 		return "Animal [id=" + id + ", nom=" + nom + ", estFemelle=" + estFemelle + ", type=" + type + "]";

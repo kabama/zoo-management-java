@@ -7,47 +7,63 @@ import fr.eni.zoo.dal.DALException;
 import fr.eni.zoo.dal.SalarieDaoMock;
 
 public class SalarieManager {
-	private SalarieDaoMock dao = new SalarieDaoMock();
+	private final SalarieDaoMock dao = new SalarieDaoMock();
 	
 	public int ajouterSalarie(Salarie salarie) throws BLLException {
+		validerSalarie(salarie);
+		try {
+			return dao.insert(salarie);
+		} catch (DALException e) {
+			throw new BLLException("Erreur lors de l'insertion du salarié", e);
+		}
+	}
+
+	private static void validerSalarie(Salarie salarie) throws BLLException {
 		StringBuilder erreurs = new StringBuilder();
-		
+
 		if (salarie == null) {
 			erreurs.append("Le salarié ne peut pas être nul.");
 		} else {
 			if (salarie.getNom() == null || salarie.getNom().trim().isEmpty()) {
-				erreurs.append("Le nom du salarié est obligatoire");
+				ajouterErreur(erreurs, "Le nom du salarié est obligatoire");
 			}
 			if (salarie.getPrenom() == null || salarie.getPrenom().trim().isEmpty()) {
-				if (erreurs.length() > 0) {
-					erreurs.append(System.lineSeparator());
-				}
-				erreurs.append("Le prénom du salarié est obligatoire");
+				ajouterErreur(erreurs, "Le prénom du salarié est obligatoire");
 			}
-			if (salarie.getSalaire() < 1000) {
-				if (erreurs.length() > 0) {
-					erreurs.append(System.lineSeparator());
-				}
-				erreurs.append("Le salaire du salarié doit être supérieur ou égal à 1000");
+			if (!Double.isFinite(salarie.getSalaire()) || salarie.getSalaire() < 1000) {
+				ajouterErreur(erreurs, "Le salaire du salarié doit être un nombre fini supérieur ou égal à 1000");
 			}
 		}
 		if (erreurs.length() > 0) {
 			throw new BLLException(erreurs.toString());
 		}
-		return dao.insert(salarie);
+	}
+
+	private static void ajouterErreur(StringBuilder erreurs, String message) {
+		if (erreurs.length() > 0) {
+			erreurs.append(System.lineSeparator());
+		}
+		erreurs.append(message);
 	}
 
 
 	
 	public void supprimerSalarie(Salarie salarie) throws BLLException {
+		if (salarie == null || salarie.getId() <= 0) {
+			throw new BLLException("Suppression impossible : un identifiant salarié valide est requis.");
+		}
 		try {
-			dao.delete(salarie);
+			dao.deleteById(salarie.getId());
 		} catch (DALException e) {
 			throw new BLLException("Erreur lors de la suppression du salarié", e);
 		}
 	}
 	
 	public void majSalarie(Salarie salarie) throws BLLException {
+		validerSalarie(salarie);
+		if (salarie.getId() <= 0) {
+			throw new BLLException("Mise à jour impossible : un identifiant salarié valide est requis.");
+		}
 		try {
 			dao.update(salarie);
 		} catch (DALException e) {

@@ -6,7 +6,7 @@ import fr.eni.zoo.bo.*;
 
 public class TestAnimalDao {
 
-	public static void main(String[] args) {
+	public static void main(String[] args) throws DALException {
 		// Animaux
 		System.out.println("--------------------- Animaux ----------------------");
 		Animal lionMale = new Animal(0, "Simba", false, TypeAnimal.LION);
