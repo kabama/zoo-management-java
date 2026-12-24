@@ -81,31 +81,82 @@ Le projet Eclipse utilise `JavaSE-21` comme environnement d'exécution. JUnit Ju
 
 ## 5. Architecture multicouche BO / BLL / DAL
 
+### Architecture multicouche
+
 ```mermaid
 flowchart TD
+    DEMO_BLL[Tests BLL main]
+    DEMO_DAL[Tests DAL main]
+    JUNIT[Tests JUnit BO]
     BO[BO
-Objet métier]
+Objets métier]
     BLL[BLL
-Managers métier]
+Règles métier]
     DAL[DAL
 DAOs simulés]
-    DEMO[Classes main
-Démonstrations]
-    TEST[Classes JUnit
-Tests BO]
 
-    DEMO --> BLL
-    DEMO --> DAL
-    TEST --> BO
+    DEMO_BLL --> BLL
+    DEMO_DAL --> DAL
+    JUNIT --> BO
     BLL --> BO
     BLL --> DAL
     DAL --> BO
-
-    SOIGNANT[Soignant] -->|hérite de| SALARIE[Salarie]
-    GARDIEN[Gardien] -->|hérite de| SALARIE
-    SALARIE -->|adresse| ADRESSE[Adresse]
-    SOIGNANT -->|spécialité| TYPE[TypeAnimal]
 ```
+
+Les démonstrations BLL passent par les managers, puis éventuellement vers les DAOs. Les démonstrations DAL accèdent directement aux DAOs simulés. Les tests JUnit présents vérifient principalement les objets métier du package BO.
+
+### Diagramme de classes UML
+
+```mermaid
+classDiagram
+    class Animal {
+        -int id
+        -String nom
+        -boolean estFemelle
+        -TypeAnimal type
+    }
+
+    class Salarie {
+        <<abstract>>
+        -int id
+        -String nom
+        -String prenom
+        -double salaire
+        -Adresse adresse
+    }
+
+    class Gardien {
+        -boolean gardienDeNuit
+    }
+
+    class Soignant {
+        -TypeAnimal specialite
+    }
+
+    class Adresse {
+        -int id
+        -String numero
+        -String rue
+        -String ville
+        -String codePostal
+    }
+
+    class TypeAnimal {
+        <<enumeration>>
+        LION
+        GIRAFE
+        SINGE
+        ELEPHANT
+    }
+
+    Salarie <|-- Gardien
+    Salarie <|-- Soignant
+    Salarie --> Adresse : adresse
+    Animal --> TypeAnimal : type
+    Soignant --> TypeAnimal : specialite
+```
+
+`Salarie` est la classe abstraite commune aux gardiens et aux soignants. Elle peut être associée à une adresse, chaque soignant possède une spécialité et chaque animal possède un type issus de l'énumération `TypeAnimal`.
 
 | Couche | Responsabilité | Principaux éléments |
 |---|---|---|
@@ -114,7 +165,7 @@ Tests BO]
 | DAL | Données simulées et accès mémoire | `AnimalDaoMock`, `SalarieDaoMock`, `DALException` |
 | Test | Vérification des objets BO et démonstration console | Classes JUnit du package BO et classes `main()` |
 
-Les managers déclarent une dépendance vers les DAOs simulés. Les DAOs utilisent les objets du package BO. Les classes JUnit vérifient directement les objets BO.
+Les managers déclarent une dépendance vers les DAOs simulés. Les DAOs utilisent les objets du package BO. Les classes JUnit présentes vérifient directement les objets BO.
 
 ## 6. Arborescence du projet
 
